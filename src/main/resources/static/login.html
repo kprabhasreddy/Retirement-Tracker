@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - 401(k) Retirement Tracker</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #1a365d 0%, #2d3748 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .container { background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); width: 100%; max-width: 400px; }
+        h1 { color: #1a365d; margin-bottom: 0.5rem; text-align: center; }
+        .subtitle { color: #718096; text-align: center; margin-bottom: 2rem; }
+        .form-group { margin-bottom: 1.25rem; }
+        label { display: block; margin-bottom: 0.5rem; color: #4a5568; font-weight: 500; }
+        input[type="text"], input[type="password"] { width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 6px; font-size: 1rem; transition: border-color 0.2s; }
+        input:focus { outline: none; border-color: #3182ce; }
+        .checkbox-group { display: flex; align-items: center; gap: 0.5rem; }
+        .checkbox-group input { width: auto; }
+        .btn { width: 100%; padding: 0.875rem; background: #3182ce; color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+        .btn:hover { background: #2c5282; }
+        .links { text-align: center; margin-top: 1.5rem; }
+        .links a { color: #3182ce; text-decoration: none; }
+        .links a:hover { text-decoration: underline; }
+        .error { background: #fed7d7; color: #c53030; padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem; text-align: center; }
+        .demo { background: #ebf8ff; padding: 1rem; border-radius: 6px; margin-top: 1.5rem; font-size: 0.875rem; }
+        .demo h4 { color: #2c5282; margin-bottom: 0.5rem; }
+        .demo code { background: #bee3f8; padding: 0.125rem 0.375rem; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Login</h1>
+        <p class="subtitle">Access your retirement account</p>
+
+        <div id="error" class="error" style="display: none;"></div>
+
+        <form id="loginForm" action="/api/auth/login" method="post">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required autofocus placeholder="Enter your username">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Enter your password">
+            </div>
+
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="remember-me" name="remember-me">
+                <label for="remember-me">Remember me</label>
+            </div>
+
+            <button type="submit" class="btn">Login</button>
+        </form>
+
+        <div class="links">
+            <p>Don't have an account? <a href="/register.html">Register here</a></p>
+            <p><a href="/">Back to Home</a></p>
+        </div>
+
+        <div class="demo">
+            <h4>Demo Credentials</h4>
+            <p>Admin: <code>admin</code> / <code>admin123</code></p>
+            <p>Employee: <code>jsmith</code> / <code>password123</code></p>
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('error')) {
+            document.getElementById('error').textContent = 'Invalid username or password';
+            document.getElementById('error').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+# Test profile configuration
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+  batch:
+    jdbc:
+      initialize-schema: always
+    job:
+      enabled: false
+
+# Disable data seeding in tests
+data:
+  seed:
+    enabled: false
+
+# Retirement properties for tests
+retirement:
+  contribution:
+    annual-limit: 22500
+    catch-up-limit: 7500
+    catch-up-age: 50
+  match:
+    percentage: 50
+    max-salary-percentage: 6
+  vesting:
+    schedule:
+      1: 20
+      2: 40
+      3: 60
+      4: 80
+      5: 100
+
+# Logging - minimal for tests
+logging:
+  level:
+    root: WARN
+    com.retirement: INFO

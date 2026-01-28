@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - 401(k) Retirement Tracker</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f7fafc; min-height: 100vh; }
+        .navbar { background: #1a365d; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { font-size: 1.25rem; }
+        .navbar-links { display: flex; align-items: center; gap: 1rem; }
+        .navbar a { color: white; text-decoration: none; padding: 0.5rem 1rem; border-radius: 4px; }
+        .navbar a:hover { background: rgba(255,255,255,0.1); }
+        .navbar a.active { background: rgba(255,255,255,0.2); }
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+
+        /* Stats Banner */
+        .stats-banner { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); text-align: center; }
+        .stat-card.highlight { background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%); color: white; }
+        .stat-card-value { font-size: 2rem; font-weight: 700; color: #1a365d; }
+        .stat-card.highlight .stat-card-value { color: white; }
+        .stat-card-label { font-size: 0.875rem; color: #718096; margin-top: 0.25rem; }
+        .stat-card.highlight .stat-card-label { color: rgba(255,255,255,0.8); }
+        .stat-card-change { font-size: 0.75rem; color: #38a169; margin-top: 0.5rem; }
+
+        /* Cards */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .card { background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 2px solid #e2e8f0; }
+        .card-header h3 { color: #1a365d; font-size: 1.1rem; }
+        .card-header .badge { background: #ebf8ff; color: #2b6cb0; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .full-width { grid-column: 1 / -1; }
+
+        /* Tables */
+        .table-container { overflow-x: auto; max-height: 400px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f7fafc; color: #4a5568; font-weight: 600; font-size: 0.875rem; position: sticky; top: 0; }
+        td { color: #2d3748; }
+        tr:hover { background: #f7fafc; }
+        .status-badge { padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+        .status-badge.active { background: #c6f6d5; color: #276749; }
+        .status-badge.inactive { background: #fed7d7; color: #c53030; }
+
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.5rem; background: #3182ce; color: white; border: none; border-radius: 6px; cursor: pointer; text-decoration: none; font-weight: 500; font-size: 0.875rem; transition: all 0.2s; }
+        .btn:hover { background: #2c5282; transform: translateY(-1px); }
+        .btn-secondary { background: #e2e8f0; color: #4a5568; }
+        .btn-secondary:hover { background: #cbd5e0; }
+        .btn-danger { background: #e53e3e; }
+        .btn-danger:hover { background: #c53030; }
+        .btn-success { background: #38a169; }
+        .btn-success:hover { background: #2f855a; }
+        .btn-sm { padding: 0.4rem 0.75rem; font-size: 0.75rem; }
+        .btn-group { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+        /* Search */
+        .search-box { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
+        .search-box input { flex: 1; padding: 0.625rem 1rem; border: 2px solid #e2e8f0; border-radius: 6px; font-size: 0.875rem; }
+        .search-box input:focus { outline: none; border-color: #3182ce; }
+
+        /* Tabs */
+        .tabs { display: flex; border-bottom: 2px solid #e2e8f0; margin-bottom: 1rem; }
+        .tab { padding: 0.75rem 1.5rem; cursor: pointer; color: #718096; font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+        .tab:hover { color: #4a5568; }
+        .tab.active { color: #3182ce; border-bottom-color: #3182ce; }
+
+        /* Modal */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: white; padding: 2rem; border-radius: 12px; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto; }
+        .modal h3 { margin-bottom: 1rem; color: #1a365d; }
+        .modal-actions { display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem; }
+
+        /* Form */
+        .form-group { margin-bottom: 1rem; }
+        .form-label { display: block; margin-bottom: 0.5rem; color: #4a5568; font-weight: 500; font-size: 0.875rem; }
+        input, select { width: 100%; padding: 0.625rem 0.75rem; border: 2px solid #e2e8f0; border-radius: 6px; font-size: 1rem; }
+        input:focus, select:focus { outline: none; border-color: #3182ce; }
+
+        /* Messages */
+        .message { padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
+        .message.error { background: #fed7d7; color: #c53030; }
+        .message.success { background: #c6f6d5; color: #276749; }
+
+        /* Loading */
+        .loading { text-align: center; padding: 2rem; color: #718096; }
+        .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid #e2e8f0; border-top-color: #3182ce; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Audit Log */
+        .audit-item { padding: 0.75rem; border-bottom: 1px solid #e2e8f0; }
+        .audit-item:last-child { border-bottom: none; }
+        .audit-action { font-weight: 600; color: #2d3748; }
+        .audit-details { font-size: 0.875rem; color: #718096; margin-top: 0.25rem; }
+        .audit-time { font-size: 0.75rem; color: #a0aec0; }
+
+        /* Action Row */
+        .action-row { display: flex; gap: 0.5rem; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>401(k) Admin Portal</h1>
+        <div class="navbar-links">
+            <a href="/dashboard.html">My Account</a>
+            <a href="/admin.html" class="active">Admin Portal</a>
+            <span id="userGreeting">Welcome, Admin</span>
+            <form action="/api/auth/logout" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-sm btn-secondary">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="messageArea"></div>
+
+        <!-- Plan Statistics -->
+        <div class="stats-banner">
+            <div class="stat-card highlight">
+                <div class="stat-card-value" id="totalAUM">$0</div>
+                <div class="stat-card-label">Total Assets Under Management</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-value" id="totalVested">$0</div>
+                <div class="stat-card-label">Total Vested Balance</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-value" id="totalEmployees">0</div>
+                <div class="stat-card-label">Total Employees</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-value" id="activeEmployees">0</div>
+                <div class="stat-card-label">Active Participants</div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- Employee Management -->
+            <div class="card full-width">
+                <div class="card-header">
+                    <h3>Employee Management</h3>
+                    <div class="btn-group">
+                        <button class="btn btn-sm" onclick="triggerVestingUpdate()">Update All Vesting</button>
+                        <button class="btn btn-sm btn-secondary" onclick="recalculateBalances()">Recalculate Balances</button>
+                        <a href="/api/reports/admin/summary/pdf" class="btn btn-sm btn-secondary" download>Download Plan Summary</a>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" id="employeeSearch" placeholder="Search employees by name...">
+                    <button class="btn" onclick="searchEmployees()">Search</button>
+                    <button class="btn btn-secondary" onclick="loadEmployees()">Show All</button>
+                </div>
+
+                <div class="tabs">
+                    <div class="tab active" data-filter="all">All Employees</div>
+                    <div class="tab" data-filter="active">Active Only</div>
+                </div>
+
+                <div class="table-container">
+                    <table id="employeesTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Username</th>
+                                <th>Salary</th>
+                                <th>Hire Date</th>
+                                <th>Vesting %</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeesBody">
+                            <tr><td colspan="8" class="loading"><span class="spinner"></span> Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Accounts Overview -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Account Balances</h3>
+                    <span class="badge">All Accounts</span>
+                </div>
+                <div class="table-container" style="max-height: 300px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Total</th>
+                                <th>Vested</th>
+                                <th>%</th>
+                            </tr>
+                        </thead>
+                        <tbody id="accountsBody">
+                            <tr><td colspan="4" class="loading"><span class="spinner"></span> Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Recent Audit Log -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Recent Activity</h3>
+                    <span class="badge" id="auditCount">0 events</span>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="auditSearch" placeholder="Search audit logs...">
+                    <button class="btn btn-sm" onclick="searchAuditLogs()">Search</button>
+                </div>
+                <div id="auditLogContainer" style="max-height: 300px; overflow-y: auto;">
+                    <div class="loading"><span class="spinner"></span> Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Salary Update Modal -->
+    <div class="modal-overlay" id="salaryModal">
+        <div class="modal">
+            <h3>Update Employee Salary</h3>
+            <p id="salaryModalEmployee" style="color: #718096; margin-bottom: 1rem;"></p>
+            <div class="form-group">
+                <label class="form-label">Current Salary</label>
+                <input type="text" id="currentSalary" disabled>
+            </div>
+            <div class="form-group">
+                <label class="form-label">New Salary</label>
+                <input type="number" id="newSalary" min="0" step="1000" placeholder="Enter new salary">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeSalaryModal()">Cancel</button>
+                <button class="btn btn-success" onclick="submitSalaryUpdate()">Update Salary</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Details Modal -->
+    <div class="modal-overlay" id="employeeModal">
+        <div class="modal">
+            <h3>Employee Details</h3>
+            <div id="employeeDetails"></div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeEmployeeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const formatMoney = (amount) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount || 0);
+        const formatDate = (dateStr) => dateStr ? new Date(dateStr).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '-';
+
+        let allEmployees = [];
+        let selectedEmployeeId = null;
+
+        // Check admin access
+        fetch('/api/auth/me')
+            .then(r => r.json())
+            .then(user => {
+                if (user.role !== 'ADMIN') {
+                    window.location.href = '/dashboard.html';
+                    return;
+                }
+                document.getElementById('userGreeting').textContent = `Welcome, ${user.firstName || user.username}`;
+                loadAllData();
+            })
+            .catch(() => window.location.href = '/login.html');
+
+        function loadAllData() {
+            loadStatistics();
+            loadEmployees();
+            loadAccounts();
+            loadAuditLogs();
+        }
+
+        function loadStatistics() {
+            fetch('/api/admin/statistics')
+                .then(r => r.json())
+                .then(stats => {
+                    document.getElementById('totalAUM').textContent = formatMoney(stats.totalAUM);
+                    document.getElementById('totalVested').textContent = formatMoney(stats.totalVestedBalance);
+                    document.getElementById('totalEmployees').textContent = stats.totalEmployees;
+                    document.getElementById('activeEmployees').textContent = stats.activeEmployees;
+                });
+        }
+
+        function loadEmployees() {
+            fetch('/api/admin/employees')
+                .then(r => r.json())
+                .then(employees => {
+                    allEmployees = employees;
+                    renderEmployees(employees);
+                });
+        }
+
+        function renderEmployees(employees) {
+            const tbody = document.getElementById('employeesBody');
+            if (!employees || employees.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#718096;">No employees found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = employees.map(emp => `
+                <tr data-active="${emp.active}">
+                    <td>${emp.id}</td>
+                    <td><strong>${emp.firstName} ${emp.lastName}</strong></td>
+                    <td>${emp.username}</td>
+                    <td>${formatMoney(emp.salary)}</td>
+                    <td>${formatDate(emp.hireDate)}</td>
+                    <td>${emp.vestingPercentage || 0}%</td>
+                    <td><span class="status-badge ${emp.active ? 'active' : 'inactive'}">${emp.active ? 'Active' : 'Inactive'}</span></td>
+                    <td>
+                        <div class="action-row">
+                            <button class="btn btn-sm btn-secondary" onclick="viewEmployee(${emp.id})">View</button>
+                            <button class="btn btn-sm" onclick="openSalaryModal(${emp.id}, '${emp.firstName} ${emp.lastName}', ${emp.salary})">Salary</button>
+                            ${emp.active ? `<button class="btn btn-sm btn-danger" onclick="deactivateEmployee(${emp.id})">Deactivate</button>` : ''}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function searchEmployees() {
+            const query = document.getElementById('employeeSearch').value.trim();
+            if (!query) {
+                loadEmployees();
+                return;
+            }
+            fetch(`/api/admin/employees/search?name=${encodeURIComponent(query)}`)
+                .then(r => r.json())
+                .then(employees => renderEmployees(employees));
+        }
+
+        document.getElementById('employeeSearch').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchEmployees();
+        });
+
+        // Tab filtering for employees
+        document.querySelectorAll('.tabs .tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+
+                const filter = this.dataset.filter;
+                if (filter === 'active') {
+                    fetch('/api/admin/employees/active')
+                        .then(r => r.json())
+                        .then(employees => renderEmployees(employees));
+                } else {
+                    loadEmployees();
+                }
+            });
+        });
+
+        function loadAccounts() {
+            fetch('/api/admin/accounts')
+                .then(r => r.json())
+                .then(accounts => {
+                    const tbody = document.getElementById('accountsBody');
+                    if (!accounts || accounts.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#718096;">No accounts</td></tr>';
+                        return;
+                    }
+                    tbody.innerHTML = accounts.map(acc => `
+                        <tr>
+                            <td>${acc.employeeName || 'Employee #' + acc.employeeId}</td>
+                            <td>${formatMoney(acc.totalBalance)}</td>
+                            <td>${formatMoney(acc.vestedBalance)}</td>
+                            <td>${acc.vestingPercentage}%</td>
+                        </tr>
+                    `).join('');
+                });
+        }
+
+        function loadAuditLogs() {
+            fetch('/api/admin/audit?page=0&size=20')
+                .then(r => r.json())
+                .then(data => {
+                    const logs = data.content || data;
+                    document.getElementById('auditCount').textContent = `${logs.length} events`;
+
+                    const container = document.getElementById('auditLogContainer');
+                    if (!logs || logs.length === 0) {
+                        container.innerHTML = '<div style="text-align:center;color:#718096;padding:1rem;">No audit logs</div>';
+                        return;
+                    }
+
+                    container.innerHTML = logs.map(log => `
+                        <div class="audit-item">
+                            <div class="audit-action">${log.action}: ${log.entityType}</div>
+                            <div class="audit-details">${log.description || ''}</div>
+                            <div class="audit-time">By ${log.username} at ${formatDate(log.timestamp)}</div>
+                        </div>
+                    `).join('');
+                });
+        }
+
+        function searchAuditLogs() {
+            const query = document.getElementById('auditSearch').value.trim();
+            if (!query) {
+                loadAuditLogs();
+                return;
+            }
+            fetch(`/api/admin/audit/search?keyword=${encodeURIComponent(query)}`)
+                .then(r => r.json())
+                .then(logs => {
+                    const container = document.getElementById('auditLogContainer');
+                    if (!logs || logs.length === 0) {
+                        container.innerHTML = '<div style="text-align:center;color:#718096;padding:1rem;">No matching logs</div>';
+                        return;
+                    }
+                    container.innerHTML = logs.map(log => `
+                        <div class="audit-item">
+                            <div class="audit-action">${log.action}: ${log.entityType}</div>
+                            <div class="audit-details">${log.description || ''}</div>
+                            <div class="audit-time">By ${log.username} at ${formatDate(log.timestamp)}</div>
+                        </div>
+                    `).join('');
+                });
+        }
+
+        function viewEmployee(id) {
+            fetch(`/api/admin/employees/${id}`)
+                .then(r => r.json())
+                .then(emp => {
+                    document.getElementById('employeeDetails').innerHTML = `
+                        <table style="width:100%;">
+                            <tr><td style="color:#718096;">ID</td><td><strong>${emp.id}</strong></td></tr>
+                            <tr><td style="color:#718096;">Name</td><td><strong>${emp.firstName} ${emp.lastName}</strong></td></tr>
+                            <tr><td style="color:#718096;">Username</td><td>${emp.username}</td></tr>
+                            <tr><td style="color:#718096;">Email</td><td>${emp.email}</td></tr>
+                            <tr><td style="color:#718096;">Salary</td><td>${formatMoney(emp.salary)}</td></tr>
+                            <tr><td style="color:#718096;">Hire Date</td><td>${formatDate(emp.hireDate)}</td></tr>
+                            <tr><td style="color:#718096;">Date of Birth</td><td>${formatDate(emp.dateOfBirth)}</td></tr>
+                            <tr><td style="color:#718096;">Years of Service</td><td>${emp.yearsOfService || 0}</td></tr>
+                            <tr><td style="color:#718096;">Vesting</td><td>${emp.vestingPercentage || 0}%</td></tr>
+                            <tr><td style="color:#718096;">Status</td><td><span class="status-badge ${emp.active ? 'active' : 'inactive'}">${emp.active ? 'Active' : 'Inactive'}</span></td></tr>
+                        </table>
+                    `;
+                    document.getElementById('employeeModal').classList.add('active');
+                });
+        }
+
+        function closeEmployeeModal() {
+            document.getElementById('employeeModal').classList.remove('active');
+        }
+
+        function openSalaryModal(id, name, currentSalary) {
+            selectedEmployeeId = id;
+            document.getElementById('salaryModalEmployee').textContent = `Employee: ${name}`;
+            document.getElementById('currentSalary').value = formatMoney(currentSalary);
+            document.getElementById('newSalary').value = '';
+            document.getElementById('salaryModal').classList.add('active');
+        }
+
+        function closeSalaryModal() {
+            document.getElementById('salaryModal').classList.remove('active');
+            selectedEmployeeId = null;
+        }
+
+        function submitSalaryUpdate() {
+            const newSalary = document.getElementById('newSalary').value;
+            if (!newSalary || newSalary <= 0) {
+                alert('Please enter a valid salary');
+                return;
+            }
+
+            fetch(`/api/admin/employees/${selectedEmployeeId}/salary?salary=${newSalary}`, {
+                method: 'PUT'
+            })
+            .then(r => {
+                if (!r.ok) throw new Error('Failed to update salary');
+                return r.json();
+            })
+            .then(() => {
+                closeSalaryModal();
+                showMessage('Salary updated successfully', 'success');
+                loadEmployees();
+                loadAuditLogs();
+            })
+            .catch(err => {
+                showMessage(err.message, 'error');
+            });
+        }
+
+        function deactivateEmployee(id) {
+            if (!confirm('Are you sure you want to deactivate this employee?')) return;
+
+            fetch(`/api/admin/employees/${id}/deactivate`, {
+                method: 'POST'
+            })
+            .then(r => {
+                if (!r.ok) throw new Error('Failed to deactivate employee');
+                showMessage('Employee deactivated', 'success');
+                loadEmployees();
+                loadStatistics();
+                loadAuditLogs();
+            })
+            .catch(err => {
+                showMessage(err.message, 'error');
+            });
+        }
+
+        function triggerVestingUpdate() {
+            if (!confirm('Update vesting for all employees?')) return;
+
+            fetch('/api/admin/update-all-vesting', { method: 'POST' })
+                .then(r => r.text())
+                .then(msg => {
+                    showMessage(msg, 'success');
+                    loadEmployees();
+                    loadAccounts();
+                });
+        }
+
+        function recalculateBalances() {
+            if (!confirm('Recalculate all account balances? This runs in the background.')) return;
+
+            fetch('/api/admin/recalculate-balances', { method: 'POST' })
+                .then(r => r.text())
+                .then(msg => {
+                    showMessage(msg, 'success');
+                });
+        }
+
+        function showMessage(text, type) {
+            document.getElementById('messageArea').innerHTML = `<div class="message ${type}">${text}</div>`;
+            setTimeout(() => document.getElementById('messageArea').innerHTML = '', 5000);
+        }
+
+        // Close modals on overlay click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

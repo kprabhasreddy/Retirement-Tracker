@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:t="http://tapestry.apache.org/schema/tapestry_5_4.xsd"
+      xmlns:p="tapestry:parameter">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Admin Panel - 401(k) Retirement Tracker</title>
+    <link rel="stylesheet" href="${context:css/style.css}"/>
+</head>
+<body>
+    <div class="dashboard-container admin-panel">
+        <!-- Navigation -->
+        <nav class="dashboard-nav">
+            <div class="nav-brand">401(k) Tracker - Admin</div>
+            <div class="nav-links">
+                <a href="/dashboard">Employee View</a>
+            </div>
+            <div class="nav-user">
+                <a href="/api/auth/logout" class="btn btn-sm btn-outline">Logout</a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Plan Statistics -->
+            <section class="summary-section">
+                <h2>Plan Statistics</h2>
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <div class="card-label">Total AUM</div>
+                        <div class="card-value">$${totalAUM}</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="card-label">Total Vested</div>
+                        <div class="card-value">$${totalVested}</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="card-label">Active Participants</div>
+                        <div class="card-value">${activeEmployeeCount}</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="card-label">Total Employees</div>
+                        <div class="card-value">${employees.size()}</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Admin Actions -->
+            <section class="admin-actions">
+                <h2>Quick Actions</h2>
+                <div class="action-buttons">
+                    <a href="/api/reports/admin/summary/pdf" class="btn btn-primary">
+                        Download Plan Summary PDF
+                    </a>
+                    <a href="/api/admin/import/template" class="btn btn-secondary">
+                        Download CSV Template
+                    </a>
+                    <button onclick="document.getElementById('csvUpload').click()" class="btn btn-secondary">
+                        Import Employees CSV
+                    </button>
+                    <input type="file" id="csvUpload" style="display:none" accept=".csv"
+                           onchange="uploadCsv(this.files[0])"/>
+                </div>
+            </section>
+
+            <!-- Employee List -->
+            <section class="employee-list-section">
+                <h2>All Employees</h2>
+                <div class="table-card">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Salary</th>
+                                <th>Hire Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t:loop source="employees" value="employee">
+                                <tr>
+                                    <td>${employee.id}</td>
+                                    <td>${employee.fullName}</td>
+                                    <td>${employee.username}</td>
+                                    <td>${employee.email}</td>
+                                    <td>${employee.role}</td>
+                                    <td>$${employee.salary}</td>
+                                    <td>${employee.hireDate}</td>
+                                    <td>
+                                        <span class="status-badge ${employee.active ? 'active' : 'inactive'}">
+                                            ${employee.active ? 'Active' : 'Inactive'}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="/api/admin/employees/${employee.id}"
+                                           class="btn btn-xs btn-outline">View</a>
+                                    </td>
+                                </tr>
+                            </t:loop>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Recent Audit Logs -->
+            <section class="audit-section">
+                <h2>Recent Activity</h2>
+                <div class="table-card">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>User</th>
+                                <th>Action</th>
+                                <th>Entity</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t:loop source="recentAuditLogs.content" value="auditLog">
+                                <tr>
+                                    <td>${auditLog.timestamp}</td>
+                                    <td>${auditLog.username}</td>
+                                    <td>${auditLog.action}</td>
+                                    <td>${auditLog.entityType} #${auditLog.entityId}</td>
+                                    <td>${auditLog.description}</td>
+                                </tr>
+                            </t:loop>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        function uploadCsv(file) {
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            fetch('/api/admin/import/employees', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(result => {
+                alert(result.message);
+                location.reload();
+            })
+            .catch(error => {
+                alert('Import failed: ' + error.message);
+            });
+        }
+    </script>
+</body>
+</html>

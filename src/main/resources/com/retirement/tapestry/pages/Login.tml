@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:t="http://tapestry.apache.org/schema/tapestry_5_4.xsd"
+      xmlns:p="tapestry:parameter">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Login - 401(k) Retirement Tracker</title>
+    <link rel="stylesheet" href="${context:css/style.css}"/>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <h1>Login</h1>
+            <p class="auth-subtitle">Access your retirement account</p>
+
+            <t:if test="errorMessage">
+                <div class="alert alert-error">${errorMessage}</div>
+            </t:if>
+
+            <t:if test="logoutMessage">
+                <div class="alert alert-success">${logoutMessage}</div>
+            </t:if>
+
+            <!-- Form posts to Spring Security login endpoint -->
+            <form action="/api/auth/login" method="post" class="auth-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username"
+                           required autofocus placeholder="Enter your username"/>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password"
+                           required placeholder="Enter your password"/>
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="remember-me" name="remember-me"/>
+                    <label for="remember-me">Remember me</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Login</button>
+            </form>
+
+            <div class="auth-links">
+                <p>Don't have an account? <a href="/register">Register here</a></p>
+                <p><a href="/">Back to Home</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

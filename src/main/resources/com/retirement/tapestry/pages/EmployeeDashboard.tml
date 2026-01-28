@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:t="http://tapestry.apache.org/schema/tapestry_5_4.xsd"
+      xmlns:p="tapestry:parameter">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Dashboard - 401(k) Retirement Tracker</title>
+    <link rel="stylesheet" href="${context:css/style.css}"/>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Navigation -->
+        <nav class="dashboard-nav">
+            <div class="nav-brand">401(k) Tracker</div>
+            <div class="nav-user">
+                <span>Welcome, ${employee.firstName}</span>
+                <a href="/api/auth/logout" class="btn btn-sm btn-outline">Logout</a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Account Summary Cards -->
+            <section class="summary-section">
+                <h2>Account Summary</h2>
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <div class="card-label">Total Balance</div>
+                        <div class="card-value">$${account.totalBalance}</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="card-label">Vested Balance</div>
+                        <div class="card-value">$${account.vestedBalance}</div>
+                        <div class="card-sublabel">${account.vestingPercentage}% Vested</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="card-label">YTD Contributions</div>
+                        <div class="card-value">$${account.ytdContributions}</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="card-label">Remaining Allowance</div>
+                        <div class="card-value">$${remainingAllowance}</div>
+                        <div class="card-sublabel">for ${currentYear}</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Two Column Layout -->
+            <div class="dashboard-columns">
+                <!-- Contribution Form -->
+                <section class="contribution-section">
+                    <h2>Add Contribution</h2>
+                    <div class="form-card">
+                        <t:form t:id="contributionForm" class="contribution-form">
+                            <t:errors/>
+
+                            <div class="form-group">
+                                <label>Amount ($)</label>
+                                <t:textfield t:id="contributionAmount" value="contributionAmount"
+                                             type="number" step="0.01" min="0.01"
+                                             placeholder="Enter amount" validate="required"/>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Date</label>
+                                <t:textfield t:id="contributionDate" value="contributionDate"
+                                             type="date" validate="required"/>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Type</label>
+                                <t:select t:id="contributionType" value="contributionType"
+                                          model="contributionTypes"/>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block">
+                                Submit Contribution
+                            </button>
+                        </t:form>
+
+                        <!-- GWT Calculator Widget placeholder -->
+                        <div id="gwt-calculator" class="gwt-widget-container">
+                            <p class="widget-placeholder">Match Calculator Widget</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Contribution History -->
+                <section class="history-section">
+                    <h2>Contribution History</h2>
+                    <div class="table-card">
+                        <t:if test="recentContributions">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Type</th>
+                                        <th>Amount</th>
+                                        <th>Match</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t:loop source="recentContributions" value="contribution">
+                                        <tr>
+                                            <td>${contribution.contributionDate}</td>
+                                            <td>${contribution.type.displayName}</td>
+                                            <td>$${contribution.amount}</td>
+                                            <td>$${contribution.matchAmount}</td>
+                                            <td>$${contribution.totalContribution}</td>
+                                        </tr>
+                                    </t:loop>
+                                </tbody>
+                            </table>
+                            <p:else>
+                                <p class="no-data">No contributions yet. Start saving for retirement!</p>
+                            </p:else>
+                        </t:if>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Year Summary -->
+            <section class="year-summary-section">
+                <h2>${currentYear} Summary</h2>
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <div class="card-label">Total Contributions</div>
+                        <div class="card-value">$${contributionSummary.totalContributions}</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="card-label">Employer Match</div>
+                        <div class="card-value">$${contributionSummary.totalMatch}</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="card-label">Pre-Tax</div>
+                        <div class="card-value">$${contributionSummary.preTaxContributions}</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="card-label">Roth</div>
+                        <div class="card-value">$${contributionSummary.rothContributions}</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Links -->
+            <section class="quick-links">
+                <a href="/api/reports/yearly/pdf" class="btn btn-secondary">Download PDF Statement</a>
+                <a href="/api/reports/yearly/csv" class="btn btn-secondary">Export CSV</a>
+            </section>
+        </main>
+    </div>
+
+    <!-- Load GWT module -->
+    <script src="/gwt/retirement.nocache.js"></script>
+</body>
+</html>

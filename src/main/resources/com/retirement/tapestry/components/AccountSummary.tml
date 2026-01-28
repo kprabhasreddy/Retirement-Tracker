@@ -1,0 +1,40 @@
+<t:container xmlns:t="http://tapestry.apache.org/schema/tapestry_5_4.xsd">
+    <div class="account-summary-component">
+        <div class="summary-grid">
+            <div class="summary-item">
+                <span class="label">Total Balance</span>
+                <span class="value">$${account.totalBalance}</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">Vested Balance</span>
+                <span class="value">$${account.vestedBalance}</span>
+            </div>
+            <div class="summary-item">
+                <span class="label">Unvested</span>
+                <span class="value">$${unvestedAmount}</span>
+            </div>
+            <div class="summary-item ${vestingStatusClass}">
+                <span class="label">Vesting</span>
+                <span class="value">${account.vestingPercentage}%</span>
+            </div>
+        </div>
+
+        <div class="contribution-breakdown">
+            <div class="breakdown-item">
+                <span class="label">Your Contributions</span>
+                <span class="value">$${account.employeeContributions}</span>
+            </div>
+            <div class="breakdown-item">
+                <span class="label">Employer Match</span>
+                <span class="value">$${account.employerMatch}</span>
+            </div>
+        </div>
+
+        <t:if test="!fullyVested">
+            <div class="vesting-notice">
+                <p>Note: ${account.vestingPercentage}% of your employer match is vested.
+                   Keep contributing to increase your vesting!</p>
+            </div>
+        </t:if>
+    </div>
+</t:container>

@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My 401(k) Dashboard - Retirement Tracker</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f7fafc; min-height: 100vh; }
+        .navbar { background: #1a365d; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { font-size: 1.25rem; }
+        .navbar-links { display: flex; align-items: center; gap: 1rem; }
+        .navbar a { color: white; text-decoration: none; padding: 0.5rem 1rem; border-radius: 4px; }
+        .navbar a:hover { background: rgba(255,255,255,0.1); }
+        .navbar a.active { background: rgba(255,255,255,0.2); }
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+
+        /* Welcome Banner */
+        .welcome-banner { background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%); color: white; padding: 2rem; border-radius: 12px; margin-bottom: 2rem; }
+        .welcome-banner h2 { font-size: 1.75rem; margin-bottom: 0.5rem; }
+        .welcome-banner p { opacity: 0.9; }
+        .welcome-stats { display: flex; gap: 3rem; margin-top: 1.5rem; flex-wrap: wrap; }
+        .welcome-stat { text-align: center; }
+        .welcome-stat-value { font-size: 2rem; font-weight: 700; }
+        .welcome-stat-label { font-size: 0.875rem; opacity: 0.8; }
+
+        /* Cards */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .card { background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 2px solid #e2e8f0; }
+        .card-header h3 { color: #1a365d; font-size: 1.1rem; }
+        .card-header .badge { background: #ebf8ff; color: #2b6cb0; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+
+        /* Stats */
+        .stat { margin-bottom: 1rem; }
+        .stat-label { color: #718096; font-size: 0.875rem; display: flex; align-items: center; gap: 0.5rem; }
+        .stat-label .tooltip { cursor: help; color: #a0aec0; font-size: 0.75rem; }
+        .stat-value { color: #1a365d; font-size: 1.5rem; font-weight: 600; }
+        .stat-value.money { color: #38a169; }
+        .stat-subtext { color: #718096; font-size: 0.75rem; margin-top: 0.25rem; }
+
+        /* Progress Bars */
+        .progress-container { margin-top: 0.5rem; }
+        .progress-bar { height: 10px; background: #e2e8f0; border-radius: 5px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 5px; transition: width 0.5s ease; }
+        .progress-fill.blue { background: linear-gradient(90deg, #3182ce, #63b3ed); }
+        .progress-fill.green { background: linear-gradient(90deg, #38a169, #68d391); }
+        .progress-labels { display: flex; justify-content: space-between; margin-top: 0.25rem; font-size: 0.75rem; color: #718096; }
+
+        /* Vesting Timeline */
+        .vesting-timeline { display: flex; justify-content: space-between; margin-top: 1rem; position: relative; }
+        .vesting-timeline::before { content: ''; position: absolute; top: 12px; left: 0; right: 0; height: 4px; background: #e2e8f0; z-index: 0; }
+        .vesting-step { text-align: center; position: relative; z-index: 1; flex: 1; }
+        .vesting-dot { width: 24px; height: 24px; border-radius: 50%; background: #e2e8f0; margin: 0 auto 0.5rem; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 600; color: #718096; }
+        .vesting-dot.active { background: #38a169; color: white; }
+        .vesting-dot.current { background: #3182ce; color: white; box-shadow: 0 0 0 4px rgba(49, 130, 206, 0.3); }
+        .vesting-year { font-size: 0.75rem; color: #718096; }
+        .vesting-pct { font-size: 0.875rem; font-weight: 600; color: #2d3748; }
+
+        /* Tables */
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f7fafc; color: #4a5568; font-weight: 600; font-size: 0.875rem; }
+        td { color: #2d3748; }
+        tr:hover { background: #f7fafc; }
+        .type-badge { padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+        .type-badge.pre-tax { background: #e9d8fd; color: #6b46c1; }
+        .type-badge.roth { background: #bee3f8; color: #2b6cb0; }
+        .type-badge.match { background: #c6f6d5; color: #276749; }
+
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.5rem; background: #3182ce; color: white; border: none; border-radius: 6px; cursor: pointer; text-decoration: none; font-weight: 500; font-size: 0.875rem; transition: all 0.2s; }
+        .btn:hover { background: #2c5282; transform: translateY(-1px); }
+        .btn-secondary { background: #e2e8f0; color: #4a5568; }
+        .btn-secondary:hover { background: #cbd5e0; }
+        .btn-success { background: #38a169; }
+        .btn-success:hover { background: #2f855a; }
+        .btn-sm { padding: 0.5rem 1rem; font-size: 0.8rem; }
+        .btn-group { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+        /* Forms */
+        .form-group { margin-bottom: 1rem; }
+        .form-label { display: block; margin-bottom: 0.5rem; color: #4a5568; font-weight: 500; font-size: 0.875rem; }
+        .form-row { display: flex; gap: 0.75rem; }
+        .form-row > * { flex: 1; }
+        input, select { width: 100%; padding: 0.625rem 0.75rem; border: 2px solid #e2e8f0; border-radius: 6px; font-size: 1rem; transition: border-color 0.2s; }
+        input:focus, select:focus { outline: none; border-color: #3182ce; }
+
+        /* Messages */
+        .message { padding: 1rem; border-radius: 8px; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.75rem; }
+        .message.error { background: #fed7d7; color: #c53030; }
+        .message.success { background: #c6f6d5; color: #276749; }
+
+        /* Simulator */
+        .simulator-result { background: #f7fafc; padding: 1rem; border-radius: 8px; margin-top: 1rem; }
+        .simulator-row { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px dashed #e2e8f0; }
+        .simulator-row:last-child { border-bottom: none; font-weight: 600; }
+
+        /* Full Width Section */
+        .full-width { grid-column: 1 / -1; }
+
+        /* Tabs */
+        .tabs { display: flex; border-bottom: 2px solid #e2e8f0; margin-bottom: 1rem; }
+        .tab { padding: 0.75rem 1.5rem; cursor: pointer; color: #718096; font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+        .tab:hover { color: #4a5568; }
+        .tab.active { color: #3182ce; border-bottom-color: #3182ce; }
+
+        /* Loading */
+        .loading { text-align: center; padding: 2rem; color: #718096; }
+        .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid #e2e8f0; border-top-color: #3182ce; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Empty State */
+        .empty-state { text-align: center; padding: 2rem; color: #718096; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>401(k) Retirement Tracker</h1>
+        <div class="navbar-links">
+            <a href="/dashboard.html" class="active">My Account</a>
+            <a href="/admin.html" id="adminLink" style="display:none;">Admin Portal</a>
+            <span id="userGreeting">Welcome</span>
+            <form id="logoutForm" action="/api/auth/logout" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-sm btn-secondary">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="messageArea"></div>
+
+        <!-- Welcome Banner with Key Stats -->
+        <div class="welcome-banner">
+            <h2>Welcome back, <span id="userName">User</span>!</h2>
+            <p>Here's your retirement savings at a glance</p>
+            <div class="welcome-stats">
+                <div class="welcome-stat">
+                    <div class="welcome-stat-value" id="heroBalance">$0</div>
+                    <div class="welcome-stat-label">Total Balance</div>
+                </div>
+                <div class="welcome-stat">
+                    <div class="welcome-stat-value" id="heroVested">$0</div>
+                    <div class="welcome-stat-label">Available if You Leave Today</div>
+                </div>
+                <div class="welcome-stat">
+                    <div class="welcome-stat-value" id="heroVestingPct">0%</div>
+                    <div class="welcome-stat-label">Vested</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- Account Breakdown -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Account Breakdown</h3>
+                    <span class="badge">Real-time</span>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">
+                        Your Contributions
+                        <span class="tooltip" title="Money you've contributed from your paycheck">[?]</span>
+                    </div>
+                    <div class="stat-value money" id="employeeContributions">$0.00</div>
+                    <div class="stat-subtext">100% yours - always fully vested</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">
+                        Employer Match
+                        <span class="tooltip" title="Free money from your employer (50% match up to 6% of salary)">[?]</span>
+                    </div>
+                    <div class="stat-value money" id="employerMatch">$0.00</div>
+                    <div class="stat-subtext">Subject to vesting schedule</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Total Balance</div>
+                    <div class="stat-value" id="totalBalance">$0.00</div>
+                </div>
+            </div>
+
+            <!-- Vesting Status -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Vesting Status</h3>
+                    <span class="badge" id="vestingStatus">In Progress</span>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Current Vesting</div>
+                    <div class="stat-value" id="vestingPct">0%</div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill blue" id="vestingBar" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-labels">
+                        <span>0%</span>
+                        <span>100% Vested</span>
+                    </div>
+                </div>
+                <div class="stat" style="margin-top: 1rem;">
+                    <div class="stat-label">Vested Balance (What You Can Take)</div>
+                    <div class="stat-value money" id="vestedBalance">$0.00</div>
+                    <div class="stat-subtext" id="unvestedNote"></div>
+                </div>
+
+                <!-- Vesting Timeline -->
+                <div class="vesting-timeline" id="vestingTimeline"></div>
+            </div>
+
+            <!-- Annual Limits -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>2026 Contribution Limits</h3>
+                    <span class="badge" id="limitStatus">On Track</span>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">YTD Contributions</div>
+                    <div class="stat-value" id="ytdContributions">$0.00</div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill green" id="limitBar" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-labels">
+                        <span>$0</span>
+                        <span id="annualLimitLabel">$22,500 limit</span>
+                    </div>
+                </div>
+                <div class="stat" style="margin-top: 1rem;">
+                    <div class="stat-label">Remaining Allowance</div>
+                    <div class="stat-value money" id="remainingAllowance">$0.00</div>
+                    <div class="stat-subtext" id="catchUpNote"></div>
+                </div>
+            </div>
+
+            <!-- Add Contribution -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Add Contribution</h3>
+                </div>
+                <form id="contributionForm">
+                    <div class="form-group">
+                        <label class="form-label">Amount</label>
+                        <input type="number" id="amount" placeholder="Enter amount" min="1" step="0.01" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Type</label>
+                            <select id="type" required>
+                                <option value="PRE_TAX">Pre-Tax (Traditional)</option>
+                                <option value="ROTH">Roth (After-Tax)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Date</label>
+                            <input type="date" id="contributionDate" required>
+                        </div>
+                    </div>
+                    <div id="matchPreview" class="simulator-result" style="display:none;">
+                        <div class="simulator-row">
+                            <span>Your Contribution</span>
+                            <span id="previewAmount">$0</span>
+                        </div>
+                        <div class="simulator-row">
+                            <span>Employer Match (est.)</span>
+                            <span id="previewMatch">$0</span>
+                        </div>
+                        <div class="simulator-row">
+                            <span>Total Added</span>
+                            <span id="previewTotal">$0</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success" style="width:100%; margin-top:1rem;">
+                        Add Contribution
+                    </button>
+                </form>
+            </div>
+
+            <!-- Contribution History -->
+            <div class="card full-width">
+                <div class="card-header">
+                    <h3>Contribution History</h3>
+                    <div class="btn-group">
+                        <a href="/api/reports/yearly/pdf" class="btn btn-sm btn-secondary" download>Download PDF</a>
+                        <a href="/api/reports/yearly/csv" class="btn btn-sm btn-secondary" download>Download CSV</a>
+                    </div>
+                </div>
+                <div class="tabs">
+                    <div class="tab active" data-filter="all">All</div>
+                    <div class="tab" data-filter="PRE_TAX">Pre-Tax</div>
+                    <div class="tab" data-filter="ROTH">Roth</div>
+                </div>
+                <div class="table-container">
+                    <table id="contributionsTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Your Contribution</th>
+                                <th>Employer Match</th>
+                                <th>Total Added</th>
+                            </tr>
+                        </thead>
+                        <tbody id="contributionsBody">
+                            <tr><td colspan="5" class="loading"><span class="spinner"></span> Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div id="emptyContributions" class="empty-state" style="display:none;">
+                    <p>No contributions yet. Add your first contribution above!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const formatMoney = (amount) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount || 0);
+        const formatDate = (dateStr) => new Date(dateStr).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+
+        let currentUser = null;
+        let allContributions = [];
+        let accountData = null;
+
+        // Set default date to today
+        document.getElementById('contributionDate').valueAsDate = new Date();
+
+        // Load user info
+        fetch('/api/auth/me')
+            .then(r => r.json())
+            .then(user => {
+                currentUser = user;
+                document.getElementById('userName').textContent = user.firstName || user.username;
+                document.getElementById('userGreeting').textContent = `Hi, ${user.firstName || user.username}`;
+
+                // Show admin link if admin
+                if (user.role === 'ADMIN') {
+                    document.getElementById('adminLink').style.display = 'inline';
+                }
+
+                loadAllData();
+            })
+            .catch(() => window.location.href = '/login.html');
+
+        function loadAllData() {
+            Promise.all([
+                fetch('/api/account').then(r => r.json()),
+                fetch('/api/contributions/remaining').then(r => r.json()),
+                fetch('/api/contributions').then(r => r.json())
+            ]).then(([account, remaining, contributions]) => {
+                accountData = account;
+                allContributions = contributions;
+
+                updateAccountDisplay(account);
+                updateLimitsDisplay(remaining, account);
+                updateContributionsTable(contributions);
+                updateVestingTimeline(account.vestingPercentage);
+            });
+        }
+
+        function updateAccountDisplay(account) {
+            // Hero stats
+            document.getElementById('heroBalance').textContent = formatMoney(account.totalBalance);
+            document.getElementById('heroVested').textContent = formatMoney(account.vestedBalance);
+            document.getElementById('heroVestingPct').textContent = account.vestingPercentage + '%';
+
+            // Account breakdown
+            document.getElementById('totalBalance').textContent = formatMoney(account.totalBalance);
+            document.getElementById('vestedBalance').textContent = formatMoney(account.vestedBalance);
+            document.getElementById('employeeContributions').textContent = formatMoney(account.employeeContributions);
+            document.getElementById('employerMatch').textContent = formatMoney(account.employerMatch);
+
+            // Vesting
+            document.getElementById('vestingPct').textContent = account.vestingPercentage + '%';
+            document.getElementById('vestingBar').style.width = account.vestingPercentage + '%';
+
+            const unvested = account.totalBalance - account.vestedBalance;
+            if (unvested > 0) {
+                document.getElementById('unvestedNote').textContent =
+                    `${formatMoney(unvested)} will vest as you continue working`;
+            } else {
+                document.getElementById('unvestedNote').textContent = 'Fully vested - all funds are yours!';
+            }
+
+            // Update vesting badge
+            const vestingBadge = document.getElementById('vestingStatus');
+            if (account.vestingPercentage >= 100) {
+                vestingBadge.textContent = 'Fully Vested';
+                vestingBadge.style.background = '#c6f6d5';
+                vestingBadge.style.color = '#276749';
+            }
+
+            // YTD
+            document.getElementById('ytdContributions').textContent = formatMoney(account.ytdContributions);
+        }
+
+        function updateLimitsDisplay(remaining, account) {
+            const limit = 22500;
+            const remainingAmount = typeof remaining === 'object' ? remaining.remaining : remaining;
+
+            document.getElementById('remainingAllowance').textContent = formatMoney(remainingAmount);
+
+            const used = limit - remainingAmount;
+            const pct = Math.min(100, (used / limit) * 100);
+            document.getElementById('limitBar').style.width = pct + '%';
+
+            // Update limit status
+            const limitBadge = document.getElementById('limitStatus');
+            if (remainingAmount <= 0) {
+                limitBadge.textContent = 'Maxed Out';
+                limitBadge.style.background = '#fed7d7';
+                limitBadge.style.color = '#c53030';
+            } else if (pct >= 80) {
+                limitBadge.textContent = 'Almost There';
+                limitBadge.style.background = '#feebc8';
+                limitBadge.style.color = '#c05621';
+            }
+        }
+
+        function updateContributionsTable(contributions) {
+            const tbody = document.getElementById('contributionsBody');
+
+            if (!contributions || contributions.length === 0) {
+                tbody.innerHTML = '';
+                document.getElementById('emptyContributions').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('emptyContributions').style.display = 'none';
+
+            const rows = contributions.map(c => {
+                const typeClass = c.type === 'PRE_TAX' ? 'pre-tax' : 'roth';
+                const total = (c.amount || 0) + (c.matchAmount || 0);
+                return `
+                    <tr data-type="${c.type}">
+                        <td>${formatDate(c.contributionDate)}</td>
+                        <td><span class="type-badge ${typeClass}">${c.type.replace('_', '-')}</span></td>
+                        <td>${formatMoney(c.amount)}</td>
+                        <td>${c.matchAmount > 0 ? formatMoney(c.matchAmount) : '-'}</td>
+                        <td>${formatMoney(total)}</td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = rows.join('');
+        }
+
+        function updateVestingTimeline(currentPct) {
+            const schedule = [
+                { year: 1, pct: 20 },
+                { year: 2, pct: 40 },
+                { year: 3, pct: 60 },
+                { year: 4, pct: 80 },
+                { year: 5, pct: 100 }
+            ];
+
+            const timeline = document.getElementById('vestingTimeline');
+            timeline.innerHTML = schedule.map((s, idx) => {
+                let dotClass = 'vesting-dot';
+                if (currentPct >= s.pct) dotClass += ' active';
+                if (currentPct >= s.pct && (idx === schedule.length - 1 || currentPct < schedule[idx + 1].pct)) {
+                    dotClass += ' current';
+                }
+                return `
+                    <div class="vesting-step">
+                        <div class="${dotClass}">${s.year}</div>
+                        <div class="vesting-year">Year ${s.year}</div>
+                        <div class="vesting-pct">${s.pct}%</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Tab filtering
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+
+                const filter = this.dataset.filter;
+                document.querySelectorAll('#contributionsBody tr').forEach(row => {
+                    if (filter === 'all' || row.dataset.type === filter) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Live match preview
+        document.getElementById('amount').addEventListener('input', function() {
+            const amount = parseFloat(this.value) || 0;
+            if (amount > 0) {
+                // Estimate: 50% match up to 6% of assumed $75k salary = max ~$2,250 match per year
+                const estimatedMatch = Math.min(amount * 0.5, 2250);
+
+                document.getElementById('previewAmount').textContent = formatMoney(amount);
+                document.getElementById('previewMatch').textContent = '~' + formatMoney(estimatedMatch);
+                document.getElementById('previewTotal').textContent = '~' + formatMoney(amount + estimatedMatch);
+                document.getElementById('matchPreview').style.display = 'block';
+            } else {
+                document.getElementById('matchPreview').style.display = 'none';
+            }
+        });
+
+        // Handle contribution form
+        document.getElementById('contributionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const data = {
+                amount: parseFloat(document.getElementById('amount').value),
+                contributionDate: document.getElementById('contributionDate').value,
+                type: document.getElementById('type').value
+            };
+
+            fetch('/api/contributions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(r => {
+                if (!r.ok) return r.json().then(e => { throw e; });
+                return r.json();
+            })
+            .then(contribution => {
+                document.getElementById('messageArea').innerHTML =
+                    `<div class="message success">
+                        <strong>Success!</strong> Added ${formatMoney(contribution.amount)} contribution with ${formatMoney(contribution.matchAmount)} employer match.
+                    </div>`;
+                document.getElementById('amount').value = '';
+                document.getElementById('matchPreview').style.display = 'none';
+                loadAllData();
+                setTimeout(() => document.getElementById('messageArea').innerHTML = '', 5000);
+            })
+            .catch(err => {
+                document.getElementById('messageArea').innerHTML =
+                    `<div class="message error"><strong>Error:</strong> ${err.message || 'Failed to add contribution'}</div>`;
+            });
+        });
+    </script>
+</body>
+</html>

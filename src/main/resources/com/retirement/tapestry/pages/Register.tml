@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:t="http://tapestry.apache.org/schema/tapestry_5_4.xsd"
+      xmlns:p="tapestry:parameter">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Register - 401(k) Retirement Tracker</title>
+    <link rel="stylesheet" href="${context:css/style.css}"/>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card auth-card-wide">
+            <h1>Create Account</h1>
+            <p class="auth-subtitle">Start tracking your retirement contributions</p>
+
+            <t:form t:id="registerForm" class="auth-form">
+                <t:errors/>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">First Name</label>
+                        <t:textfield t:id="firstName" value="firstName"
+                                     placeholder="John" validate="required"/>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name</label>
+                        <t:textfield t:id="lastName" value="lastName"
+                                     placeholder="Doe" validate="required"/>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <t:textfield t:id="username" value="username"
+                                 placeholder="johndoe" validate="required,minlength=3,maxlength=50"/>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <t:textfield t:id="email" value="email" type="email"
+                                 placeholder="john.doe@example.com" validate="required,email"/>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <t:passwordfield t:id="password" value="password"
+                                         placeholder="Min 8 characters" validate="required,minlength=8"/>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <t:passwordfield t:id="confirmPassword" value="confirmPassword"
+                                         placeholder="Repeat password" validate="required"/>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="salary">Annual Salary ($)</label>
+                        <t:textfield t:id="salary" value="salary" type="number"
+                                     placeholder="75000" validate="required,min=0"/>
+                    </div>
+                    <div class="form-group">
+                        <label for="hireDate">Hire Date</label>
+                        <t:textfield t:id="hireDate" value="hireDate" type="date" validate="required"/>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="dateOfBirth">Date of Birth (Optional - for catch-up eligibility)</label>
+                    <t:textfield t:id="dateOfBirth" value="dateOfBirth" type="date"/>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Register</button>
+            </t:form>
+
+            <div class="auth-links">
+                <p>Already have an account? <a href="/login">Login here</a></p>
+                <p><a href="/">Back to Home</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

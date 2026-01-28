@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:t="http://tapestry.apache.org/schema/tapestry_5_4.xsd"
+      xmlns:p="tapestry:parameter">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>401(k) Retirement Tracker</title>
+    <link rel="stylesheet" href="${context:css/style.css}"/>
+</head>
+<body>
+    <div class="landing-container">
+        <header class="landing-header">
+            <h1>401(k) Retirement Tracker</h1>
+            <p class="tagline">Secure. Simple. Smart Retirement Planning.</p>
+        </header>
+
+        <main class="landing-main">
+            <div class="welcome-card">
+                <h2>${welcomeMessage}</h2>
+                <p>Track your retirement contributions, employer matches, and watch your savings grow.</p>
+
+                <div class="feature-list">
+                    <div class="feature">
+                        <span class="feature-icon">$</span>
+                        <h3>Track Contributions</h3>
+                        <p>Monitor your pre-tax and Roth contributions in real-time</p>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">%</span>
+                        <h3>Employer Match</h3>
+                        <p>See your employer match calculated automatically</p>
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">V</span>
+                        <h3>Vesting Status</h3>
+                        <p>Track your vesting progress and unvested balance</p>
+                    </div>
+                </div>
+
+                <div class="cta-buttons">
+                    <a href="/login" class="btn btn-primary">Login</a>
+                    <a href="/register" class="btn btn-secondary">Register</a>
+                </div>
+            </div>
+        </main>
+
+        <footer class="landing-footer">
+            <p>&copy; 2024 Retirement Tracker. For demonstration purposes only.</p>
+        </footer>
+    </div>
+</body>
+</html>

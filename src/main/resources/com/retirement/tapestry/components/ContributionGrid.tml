@@ -1,0 +1,46 @@
+<t:container xmlns:t="http://tapestry.apache.org/schema/tapestry_5_4.xsd">
+    <div class="contribution-grid-component">
+        <t:if test="hasContributions">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Your Contribution</th>
+                        <th>Employer Match</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t:loop source="contributions" value="contribution">
+                        <tr>
+                            <td>${contribution.contributionDate}</td>
+                            <td>
+                                <span class="type-badge ${contribution.type.name().toLowerCase()}">
+                                    ${contribution.type.displayName}
+                                </span>
+                            </td>
+                            <td>$${contribution.amount}</td>
+                            <td>$${contribution.matchAmount}</td>
+                            <td><strong>$${contribution.totalContribution}</strong></td>
+                        </tr>
+                    </t:loop>
+                </tbody>
+                <tfoot>
+                    <tr class="totals-row">
+                        <td colspan="2"><strong>Totals (${contributionCount} contributions)</strong></td>
+                        <td><strong>$${totalContributions}</strong></td>
+                        <td><strong>$${totalMatch}</strong></td>
+                        <td><strong>$${grandTotal}</strong></td>
+                    </tr>
+                </tfoot>
+            </table>
+            <p:else>
+                <div class="empty-state">
+                    <p>No contributions found.</p>
+                    <p>Start contributing to your retirement account today!</p>
+                </div>
+            </p:else>
+        </t:if>
+    </div>
+</t:container>
